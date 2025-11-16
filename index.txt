@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Leadership Dice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --primary: #111827;
+      --accent: #2563eb;
+      --muted: #6b7280;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.08);
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e0f2fe, var(--bg) 45%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: var(--primary);
+      padding: 20px;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 24px 20px 28px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .die-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 4px;
+    }
+
+    .die {
+      width: 110px;
+      height: 110px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 4px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      font-weight: 800;
+      color: #000;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .die.rolling {
+      transform: scale(1.08) rotate(8deg);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    #roll-btn {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    #roll-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45);
+    }
+
+    #roll-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    #reset-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #reset-btn:hover {
+      background: #d1d5db;
+    }
+
+    #style-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    #style-description {
+      font-size: 0.9rem;
+      text-align: center;
+      color: var(--muted);
+      margin: 4px 4px 12px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      height: 210px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
+    .card-number {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .card-body {
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: #111827;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 6px;
+    }
+
+    .card-footer {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    #hint {
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 500px) {
+      #app {
+        padding: 18px 14px 20px;
+        border-radius: 18px;
+      }
+      .die {
+        width: 95px;
+        height: 95px;
+        font-size: 46px;
+      }
+      .card {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Leadership Dice</h1>
+    <p class="subtitle">
+      Roll the die to get a leadership style, then tap the card to flip between scenario and reflection.
+    </p>
+
+    <div class="die-wrapper">
+      <div class="die" id="die">?</div>
+    </div>
+
+    <div class="controls">
+      <button id="roll-btn">🎲 Roll the Die</button>
+      <button id="reset-btn">↺ Reset</button>
+    </div>
+
+    <div id="style-name"></div>
+    <div id="style-description"></div>
+
+    <div class="card" id="card">
+      <div class="card-inner">
+        <!-- FRONT -->
+        <div class="card-face card-front">
+          <div class="card-header">
+            <div class="card-number" id="card-number-front">#–</div>
+            <div class="card-label">Scenario</div>
+          </div>
+          <div class="card-body" id="card-front-text">
+            Roll the die to get a leadership scenario.
+          </div>
+          <div class="card-footer">
+            Tap the card to flip and see reflection questions.
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-face card-back">
+          <div class="card-header">
+            <div class="card-number" id="card-number-back">#–</div>
+            <div class="card-label">Reflection / Tips</div>
+          </div>
+          <div class="card-body" id="card-back-text">
+            After rolling, flip the card to see tips about that leadership style.
+          </div>
+          <div class="card-footer">
+            Think: When is this style helpful? When might it cause problems?
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hint">Tip: Use this in groups and have each person explain how they would respond.</div>
+  </div>
+
+  <!-- Sound effects (optional: add roll.mp3 and flip.mp3 in the same folder) -->
+  <audio id="roll-sound" src="roll.mp3"></audio>
+  <audio id="flip-sound" src="flip.mp3"></audio>
+
+  <script>
+    const leadershipStyles = [
+      {
+        number: 1,
+        name: "Autocratic Leader",
+        description: "Makes quick decisions with little or no input from the group.",
+        scenario:
+          "You are the team captain and there are only 30 seconds left in the game. There is no time to ask everyone. What strategy do you decide on for the team?",
+        tips:
+          "Autocratic leadership can be useful in emergencies when time is short. But if used too often, people may feel ignored or frustrated. Think about when fast, top-down decisions are needed and when input from others would lead to a better choice."
+      },
+      {
+        number: 2,
+        name: "Democratic Leader",
+        description: "Encourages participation and group discussion before making decisions.",
+        scenario:
+          "Your group has to choose a topic for a big project. Everyone has different ideas. How will you make sure each person is heard before the final decision is made?",
+        tips:
+          "Democratic leaders invite ideas, ask questions, and listen actively. This style often builds trust and buy-in, but it can take more time. Consider how you would balance including everyone with keeping the group moving forward."
+      },
+      {
+        number: 3,
+        name: "Laissez-faire Leader",
+        description: "Gives the group a lot of freedom to decide how work gets done.",
+        scenario:
+          "Your team is very experienced and knows what to do. The teacher says, ‘You can organize this however you like.’ How will you let your teammates take the lead while still staying on track?",
+        tips:
+          "Laissez-faire leadership can help people feel trusted and independent. But if there is no guidance at all, the group may lose focus. Think about when freedom helps creativity and when a bit more direction is needed."
+      },
+      {
+        number: 4,
+        name: "Transformational Leader",
+        description: "Inspires others with a powerful vision and passion for improvement.",
+        scenario:
+          "You want your school to start a recycling and clean-up program. Many students don’t see why it matters. How could you inspire them to care and join your cause?",
+        tips:
+          "Transformational leaders share a clear vision, show enthusiasm, and act as role models. They help others see a bigger purpose in their work. How could you communicate your vision in a way that excites people, not just tells them what to do?"
+      },
+      {
+        number: 5,
+        name: "Transactional Leader",
+        description: "Uses rewards and consequences to keep people focused on tasks.",
+        scenario:
+          "You tell your group, ‘If we finish this assignment early and do it well, we can all take a fun break at the end of class.’ How might your teammates respond?",
+        tips:
+          "Transactional leadership can be effective for short-term goals, clear rules, and specific tasks. Be careful that people don’t only work for rewards. Think about how you could combine rewards with encouragement and feedback."
+      },
+      {
+        number: 6,
+        name: "Servant Leader",
+        description: "Puts the needs and growth of the team first and supports them.",
+        scenario:
+          "One of your teammates is shy and struggling with their part of the project. As the leader, what could you do to support them without taking over their work?",
+        tips:
+          "Servant leaders ask, ‘How can I help you succeed?’ They listen, remove barriers, and share credit. This style builds strong relationships and trust. Think about how you can support others while still expecting them to contribute."
+      }
+    ];
+
+    const dieEl = document.getElementById("die");
+    const rollBtn = document.getElementById("roll-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const styleNameEl = document.getElementById("style-name");
+    const styleDescEl = document.getElementById("style-description");
+
+    const cardEl = document.getElementById("card");
+    const cardFrontNumberEl = document.getElementById("card-number-front");
+    const cardBackNumberEl = document.getElementById("card-number-back");
+    const cardFrontTextEl = document.getElementById("card-front-text");
+    const cardBackTextEl = document.getElementById("card-back-text");
+
+    const rollSound = document.getElementById("roll-sound");
+    const flipSound = document.getElementById("flip-sound");
+
+    let currentStyle = null;
+    let isRolling = false;
+
+    function setStyle(num) {
+      const style = leadershipStyles.find((s) => s.number === num);
+      if (!style) return;
+      currentStyle = style;
+
+      styleNameEl.textContent = `${style.name} (Style #${style.number})`;
+      styleDescEl.textContent = style.description;
+
+      const label = `#${style.number}`;
+      cardFrontNumberEl.textContent = label;
+      cardBackNumberEl.textContent = label;
+
+      cardFrontTextEl.textContent = style.scenario;
+      cardBackTextEl.textContent = style.tips;
+
+      cardEl.classList.remove("flipped");
+    }
+
+    rollBtn.addEventListener("click", () => {
+      if (isRolling) return;
+      isRolling = true;
+
+      if (rollSound) {
+        rollSound.currentTime = 0;
+        rollSound.play().catch(() => {});
+      }
+
+      dieEl.classList.add("rolling");
+
+      let count = 0;
+      const interval = setInterval(() => {
+        const tempNum = Math.floor(Math.random() * 6) + 1;
+        dieEl.textContent = tempNum;
+        count++;
+        if (count > 12) {
+          clearInterval(interval);
+          const finalNum = Math.floor(Math.random() * 6) + 1;
+          dieEl.textContent = finalNum;
+          dieEl.classList.remove("rolling");
+          setStyle(finalNum);
+          isRolling = false;
+        }
+      }, 70);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentStyle = null;
+      dieEl.textContent = "?";
+      styleNameEl.textContent = "";
+      styleDescEl.textContent = "";
+
+      cardFrontNumberEl.textContent = "#–";
+      cardBackNumberEl.textContent = "#–";
+      cardFrontTextEl.textContent = "Roll the die to get a leadership scenario.";
+      cardBackTextEl.textContent = "After rolling, flip the card to see tips about that leadership style.";
+      cardEl.classList.remove("flipped");
+    });
+
+    cardEl.addEventListener("click", () => {
+      if (!currentStyle) return;
+
+      if (flipSound) {
+        flipSound.currentTime = 0;
+        flipSound.play().catch(() => {});
+      }
+      cardEl.classList.toggle("flipped");
+    });
+  </script>
+</body>
+</html>
